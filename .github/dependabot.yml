@@ -1,0 +1,60 @@
+# Aggiornamenti di dipendenze, immagini base e GitHub Actions. Dependabot apre solo PR: passano dalla CI
+# prima del merge, e il merge su master pubblica le immagini.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /api
+    schedule:
+      interval: weekly
+    # Restiamo su .NET 10 LTS: niente major dei pacchetti che seguono la versione di .NET.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dotnet:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    groups:
+      android:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Immagini base dei Dockerfile. I tag nei FROM sono mobili (10.0, stable-alpine): le patch entrano a ogni
+  # build delle immagini, qui arrivano solo i cambi di tag.
+  - package-ecosystem: docker
+    directories: ["/api", "/web"]
+    schedule:
+      interval: weekly
+    # .NET 10 è LTS: il passaggio di major si fa a mano, insieme ai pacchetti.
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/aspnet"
+        update-types: ["version-update:semver-major"]
